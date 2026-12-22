@@ -30,7 +30,8 @@ from sar_env.rewards import RewardWeights
 from sar_env.scenarios import LEGACY_OVERRIDES
 from training.logger import RunLogger
 
-METHOD_TO_ENCODER = {"mappo_mlp": "mlp", "mappo_gcn": "gcn", "mappo_gat": "gat", "gnn_mappo": "dgat"}
+METHOD_TO_ENCODER = {"mappo_mlp": "mlp", "mappo_gru": "mlp_gru", "mappo_gcn": "gcn", "mappo_gat": "gat",
+                     "gnn_mappo": "dgat"}
 HEURISTIC_METHODS = {"random_walk", "greedy"}
 ALL_METHODS = list(HEURISTIC_METHODS) + ["maddpg"] + list(METHOD_TO_ENCODER.keys())
 

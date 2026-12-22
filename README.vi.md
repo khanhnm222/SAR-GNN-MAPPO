@@ -25,7 +25,7 @@ python -m sar_env.validation
 python -m training.train --method gnn_mappo --scenario easy --seed 0
 ```
 
-`--method` ∈ `{random_walk, greedy, maddpg, mappo_mlp, mappo_gcn, mappo_gat, gnn_mappo}`,
+`--method` ∈ `{random_walk, greedy, maddpg, mappo_mlp, mappo_gru, mappo_gcn, mappo_gat, gnn_mappo}`,
 `--scenario` ∈ `{easy, medium, hard}`.
 
 ## Chạy toàn bộ ma trận thực nghiệm POC
@@ -40,6 +40,19 @@ python -m scripts.run_poc --scenarios easy medium hard
 python -m evaluation.plots
 ```
 → `results/figures/*.png` (learning curves, so sánh baseline, quỹ đạo UAV).
+
+## Baseline MAPPO-GRU (thêm 12/12/2026)
+
+`mappo_gru` là encoder của MAPPO-MLP nối tiếp một `GRUCell`, không dùng đồ thị. So với MAPPO-MLP, nó tách riêng
+phần đóng góp của bộ nhớ hồi tiếp khi không có truyền tin qua đồ thị. Script huấn luyện 3 kịch bản × 10 seed với
+cùng ngân sách và bản đồ test như các phương pháp khác, sau đó chạy hai chế độ zero-shot và ghi lại
+`architecture_ablation.json` (thêm mục `memory_pairs`; các so sánh cũ không đổi):
+
+```bash
+python -m scripts.run_mappo_gru --max-jobs 6
+```
+
+Xem [Giai đoạn 24](experiment_log/giai-doan-24-baseline-mappo-gru-gop-y-hdcm-12-12-2026.md).
 
 ## Ablation kiến trúc / Zero-shot scalability
 

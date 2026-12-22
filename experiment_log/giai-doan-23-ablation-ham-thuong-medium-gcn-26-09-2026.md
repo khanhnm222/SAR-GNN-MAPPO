@@ -1,4 +1,4 @@
-[← Giai đoạn 22](giai-doan-22-hard-ngan-sach-2x-gcn-dgat-2m-buoc-22-09-2026.md) · [↑ Mục lục](../EXPERIMENT_LOG.md)
+[← Giai đoạn 22](giai-doan-22-hard-ngan-sach-2x-gcn-dgat-2m-buoc-22-09-2026.md) · [↑ Mục lục](../EXPERIMENT_LOG.md) · [Giai đoạn 24 →](giai-doan-24-baseline-mappo-gru-gop-y-hdcm-12-12-2026.md)
 
 # Giai đoạn 23 — Ablation hàm phần thưởng (Medium, MAPPO-GCN, bỏ từng thành phần) (26/09/2026)
 

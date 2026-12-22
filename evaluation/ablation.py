@@ -13,6 +13,11 @@ from evaluation.plots import METRIC_LABELS, _seed_dirs  # reuse path helpers
 from evaluation.statistics import compare_against_baselines
 
 ARCHITECTURE_ABLATION_ORDER = ["mappo_mlp", "mappo_gcn", "mappo_gat", "gnn_mappo"]
+# RQ2 (11/12/2026): GRU measured with and without a graph, each against the same
+# encoder minus the GRU, reported under "memory_pairs". MAPPO-GRU is kept out of
+# ARCHITECTURE_ABLATION_ORDER so the Bonferroni factor of the existing GNN-MAPPO
+# comparisons (3) and their numbers stay unchanged.
+MEMORY_PAIRS = [("mappo_gru", "mappo_mlp"), ("gnn_mappo", "mappo_gat")]
 
 
 def _load_metric_series(out_dir: str, scenario: str, method: str, metric: str) -> list[float]:
@@ -40,6 +45,14 @@ def architecture_ablation_report(out_dir: str, scenario: str) -> dict:
         entry = {"gnn_mappo_values": target}
         if target and baselines:
             entry["comparisons"] = compare_against_baselines(target, baselines)
+        pairs = {}
+        for with_gru, without_gru in MEMORY_PAIRS:
+            a = _load_metric_series(out_dir, scenario, with_gru, metric)
+            b = _load_metric_series(out_dir, scenario, without_gru, metric)
+            if a and b:
+                pairs[f"{with_gru}_vs_{without_gru}"] = compare_against_baselines(a, {without_gru: b})[without_gru]
+        if pairs:
+            entry["memory_pairs"] = pairs
         report["metrics"][metric] = entry
     return report
 
@@ -59,4 +72,3 @@ if __name__ == "__main__":
             save_ablation_report("results", scenario)
         except Exception as e:
             print(f"skip {scenario}: {e}")
- 

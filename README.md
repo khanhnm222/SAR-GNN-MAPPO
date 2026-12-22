@@ -25,7 +25,7 @@ python -m sar_env.validation
 python -m training.train --method gnn_mappo --scenario easy --seed 0
 ```
 
-`--method` ∈ `{random_walk, greedy, maddpg, mappo_mlp, mappo_gcn, mappo_gat, gnn_mappo}`,
+`--method` ∈ `{random_walk, greedy, maddpg, mappo_mlp, mappo_gru, mappo_gcn, mappo_gat, gnn_mappo}`,
 `--scenario` ∈ `{easy, medium, hard}`.
 
 ## Run the full POC experiment matrix
@@ -40,6 +40,19 @@ python -m scripts.run_poc --scenarios easy medium hard
 python -m evaluation.plots
 ```
 → `results/figures/*.png` (learning curves, baseline comparison, UAV trajectories).
+
+## MAPPO-GRU baseline (added 12/12/2026)
+
+`mappo_gru` is the MAPPO-MLP encoder followed by a `GRUCell`, with no graph. Compared with MAPPO-MLP it isolates
+what the recurrent memory adds without message passing. The runner trains 3 scenarios × 10 seeds with the same
+budgets and test maps as the other methods, then runs both zero-shot modes and rewrites
+`architecture_ablation.json` (new `memory_pairs` entry; the existing comparisons are unchanged):
+
+```bash
+python -m scripts.run_mappo_gru --max-jobs 6
+```
+
+See [Stage 24](experiment_log/giai-doan-24-baseline-mappo-gru-gop-y-hdcm-12-12-2026.md).
 
 ## Architecture ablation / zero-shot scalability
 

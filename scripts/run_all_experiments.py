@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 import yaml
 
 HEURISTIC_METHODS = {"random_walk", "greedy"}
-METHOD_ORDER = ["random_walk", "greedy", "maddpg", "mappo_mlp", "mappo_gcn", "mappo_gat", "gnn_mappo"]
+METHOD_ORDER = ["random_walk", "greedy", "maddpg", "mappo_mlp", "mappo_gru", "mappo_gcn", "mappo_gat", "gnn_mappo"]
 LONGRUN_SEEDS = 3
 LONGRUN_STEPS = 2_000_000
 

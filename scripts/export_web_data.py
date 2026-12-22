@@ -28,11 +28,15 @@ WEB_LABELS = {
     "greedy": "Greedy",
     "maddpg": "MADDPG",
     "mappo_mlp": "MAPPO-MLP (không đồ thị)",
+    "mappo_gru": "MAPPO-GRU (không đồ thị, có bộ nhớ)",
     "mappo_gcn": "MAPPO-GCN (đề xuất)",
     "mappo_gat": "MAPPO-GAT (GATv2, không GRU)",
     "gnn_mappo": "MAPPO-DGAT (GATv2 + GRU)",
 }
 PROPOSED = "mappo_gcn"
+# Baseline MAPPO-GRU (them 12/12/2026 theo gop y HDCM) duoc kiem dinh rieng (memory_ablation) va KHONG
+# dua vao ho so sanh cua phien ban de xuat, de he so Bonferroni cua cac so sanh cu khong doi.
+EXCLUDED_FROM_PROPOSED_FAMILY = {"mappo_gru"}
 RESULTS_DIR = "results"          # overridden by --results-dir
 WEB_DATA_DIR = os.path.join("web", "public", "data")
 
@@ -77,7 +81,8 @@ def export_comparison(scenario: str) -> dict:
         comparisons = {}
         for metric in METRIC_LABELS:
             target = data[PROPOSED].get(metric, [])
-            baselines = {m: data[m][metric] for m in data if m != PROPOSED and data[m].get(metric)}
+            baselines = {m: data[m][metric] for m in data
+                         if m != PROPOSED and m not in EXCLUDED_FROM_PROPOSED_FAMILY and data[m].get(metric)}
             if target and baselines:
                 comparisons[metric] = compare_against_baselines(target, baselines)
         out["proposed_vs_baselines"] = comparisons
@@ -89,6 +94,14 @@ def export_comparison(scenario: str) -> dict:
             if a and b:
                 gru[metric] = compare_against_baselines(a, {"mappo_gat": b})["mappo_gat"]
         out["gru_ablation"] = gru
+    # Bo nho khong do thi: MAPPO-GRU so voi MAPPO-MLP (cung encoder MLP, chi khac GRUCell)
+    if "mappo_gru" in data and "mappo_mlp" in data:
+        mem = {}
+        for metric in METRIC_LABELS:
+            a, b = data["mappo_gru"].get(metric, []), data["mappo_mlp"].get(metric, [])
+            if a and b:
+                mem[metric] = compare_against_baselines(a, {"mappo_mlp": b})["mappo_mlp"]
+        out["memory_ablation"] = mem
     return out
 
 

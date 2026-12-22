@@ -26,7 +26,7 @@ from evaluation.zero_shot import zero_shot_eval  # noqa: E402
 
 # N kiem thu theo kich ban (gom ca N < N huan luyen); N huan luyen duoc them tu dong.
 TEST_N = {"easy": [2, 6, 8, 12], "medium": [4, 6, 10, 12, 16], "hard": [8, 12, 20, 24]}
-METHODS = ["mappo_mlp", "mappo_gcn", "mappo_gat", "gnn_mappo"]
+METHODS = ["mappo_mlp", "mappo_gru", "mappo_gcn", "mappo_gat", "gnn_mappo"]
 OUT_NAME = {"fixed_map": "zero_shot_all.json", "density": "zero_shot_density_all.json"}
 
 

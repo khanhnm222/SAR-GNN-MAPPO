@@ -29,10 +29,10 @@ DPI = 200
 
 METHOD_LABELS = {
     "random_walk": "Random Walk", "greedy": "Greedy", "maddpg": "MADDPG",
-    "mappo_mlp": "MAPPO-MLP", "mappo_gcn": "MAPPO-GCN", "mappo_gat": "MAPPO-GAT (không GRU)",
+    "mappo_mlp": "MAPPO-MLP", "mappo_gru": "MAPPO-GRU", "mappo_gcn": "MAPPO-GCN", "mappo_gat": "MAPPO-GAT (không GRU)",
     "gnn_mappo": "MAPPO-DGAT",
 }
-METHOD_ORDER = ["random_walk", "greedy", "maddpg", "mappo_mlp", "mappo_gcn", "mappo_gat", "gnn_mappo"]
+METHOD_ORDER = ["random_walk", "greedy", "maddpg", "mappo_mlp", "mappo_gru", "mappo_gcn", "mappo_gat", "gnn_mappo"]
 METRIC_LABELS = {
     "coverage_rate": "Coverage Rate", "victim_detection_rate": "Victim Detection Rate",
     "ttfd": "Time to First Detection (steps)", "collision_rate": "Collision Rate",
@@ -52,6 +52,7 @@ METRIC_FMT = {"ttfd": "{:.1f}", "energy_efficiency": "{:.2f}"}
 # cùng bảng màu với scripts/make_chapter5_figures.py: xám = heuristic,
 # cam = không đồ thị, xanh = kiến trúc đồ thị (đậm dần theo độ phức tạp)
 METHOD_COLORS = {"random_walk": "#9e9e9e", "greedy": "#616161", "maddpg": "#c98a2b", "mappo_mlp": "#e07b39",
+                 "mappo_gru": "#b85a1c",
                  "mappo_gcn": "#1f77b4", "mappo_gat": "#4c9fd6", "gnn_mappo": "#0b3d91"}
 
 # muc 1.5.1 Hinh 2: nan nhan hinh tron mau theo do uu tien (vang/cam/do = 1/2/3)

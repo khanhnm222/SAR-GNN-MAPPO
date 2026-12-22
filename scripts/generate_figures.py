@@ -1,4 +1,5 @@
-"""Sinh hình minh hoạ (kiến trúc, luồng thông tin, kết quả v4).
+"""Sinh hình minh hoạ (kiến trúc, luồng thông tin, kết quả v4;
+MAPPO-GRU, baseline không đồ thị có bộ nhớ, thêm 12/12/2026 theo góp ý HĐCM).
 
     python -m scripts.generate_figures  ->  figures/*.png
 
@@ -36,7 +37,7 @@ FIG_W = 6.3
 DPI = 200
 
 METHOD_LABEL = {"random_walk": "Random Walk", "greedy": "Greedy", "maddpg": "MADDPG",
-                "mappo_mlp": "MAPPO-MLP", "mappo_gcn": "MAPPO-GCN",
+                "mappo_mlp": "MAPPO-MLP", "mappo_gru": "MAPPO-GRU", "mappo_gcn": "MAPPO-GCN",
                 "mappo_gat": "MAPPO-GAT (không GRU)", "gnn_mappo": "MAPPO-DGAT"}
 SC_TITLE = {"easy": "Easy (N = 4, 50×50, 500k bước)", "medium": "Medium (N = 8, 100×100, 800k bước)",
             "hard": "Hard (N = 16, 200×200, 1M bước)"}
@@ -172,17 +173,18 @@ def load_comparison(sc):
 
 
 def fig_bars():
-    order = ["random_walk", "greedy", "maddpg", "mappo_mlp", "mappo_gcn", "mappo_gat", "gnn_mappo"]
-    fig, axes = plt.subplots(3, 1, figsize=(FIG_W, 8.8))
+    order = ["random_walk", "greedy", "maddpg", "mappo_mlp", "mappo_gru", "mappo_gcn", "mappo_gat", "gnn_mappo"]
+    fig, axes = plt.subplots(3, 1, figsize=(FIG_W, 9.6))
     for ax, sc in zip(axes, ["easy", "medium", "hard"]):
         d = load_comparison(sc)["methods"]
+        present = [m for m in order if m in d]   # MAPPO-GRU chi co sau khi chay scripts/run_mappo_gru
         means, stds, ns = [], [], []
-        for m in order:
+        for m in present:
             vals = np.array(d[m]["metrics"]["victim_detection_rate"]["values"], dtype=float)
             means.append(float(vals.mean())); stds.append(float(vals.std(ddof=1)) if len(vals) > 1 else 0.0); ns.append(len(vals))
-        hbar_panel(ax, order, means, stds, f"{sc.capitalize()} (N = {dict(easy=4, medium=8, hard=16)[sc]}) — n = {max(ns)} seed", label_fs=12)
+        hbar_panel(ax, present, means, stds, f"{sc.capitalize()} (N = {dict(easy=4, medium=8, hard=16)[sc]}) — n = {max(ns)} seed", label_fs=12)
         ax.set_xlim(0, 1.5)
-    axes[-1].set_xlabel("VDR (trung bình ± std liên-seed; 10 seed cho mọi phương pháp, hai đợt độc lập)", fontsize=11.5)
+    axes[-1].set_xlabel("VDR (trung bình ± std liên-seed; 10 seed, hai đợt độc lập)", fontsize=11.5)
     fig.tight_layout(h_pad=1.3)
     fig.savefig(os.path.join(OUT, "fig5_4_so_sanh_vdr.png"), dpi=DPI, bbox_inches="tight")
     plt.close(fig)
@@ -195,12 +197,15 @@ def _fig_zero_shot(fname, out_name, xlabel):
     for k, (ax, sc) in enumerate(zip(axes, ["easy", "medium", "hard"])):
         d = json.load(open(f"results/{sc}/{fname}", encoding="utf-8"))
         n_seeds = 0
-        for m in ["mappo_mlp", "mappo_gcn", "mappo_gat", "gnn_mappo"]:
+        for m in ["mappo_mlp", "mappo_gru", "mappo_gcn", "mappo_gat", "gnn_mappo"]:
+            if m not in d:
+                continue
             seeds = d[m]; n_seeds = max(n_seeds, len(seeds))
             Ns = sorted({int(n) for s in seeds.values() for n in s})
             ys = [st.mean(seeds[s][str(N)]["victim_detection_rate"]["mean"] for s in seeds if str(N) in seeds[s]) for N in Ns]
             sd = [st.stdev(seeds[s][str(N)]["victim_detection_rate"]["mean"] for s in seeds if str(N) in seeds[s]) if len(seeds) > 1 else 0 for N in Ns]
-            ax.errorbar(Ns, ys, yerr=sd, marker="o", ms=6, color=COLOR[m], label=METHOD_LABEL[m], lw=2.0, capsize=3, elinewidth=1)
+            ax.errorbar(Ns, ys, yerr=sd, marker="s" if m == "mappo_gru" else "o", ms=6, color=COLOR[m], label=METHOD_LABEL[m],
+                        lw=2.0, ls="--" if m == "mappo_gru" else "-", capsize=3, elinewidth=1)
         ax.axvline(train_n[sc], color="#666", ls="--", lw=1.3)
         ax.text(train_n[sc], 0.04, f"  N huấn luyện = {train_n[sc]}", fontsize=11, color="#444")
         ax.set_title(SC_TITLE[sc], fontsize=12.5, loc="left")

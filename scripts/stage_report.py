@@ -32,16 +32,18 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 12})
 FIG_W, DPI = 6.3, 200
 ASSETS = os.path.join("experiment_log", "assets")
 
-METHODS = ["random_walk", "greedy", "maddpg", "mappo_mlp", "mappo_gcn", "mappo_gat", "gnn_mappo"]
+METHODS = ["random_walk", "greedy", "maddpg", "mappo_mlp", "mappo_gru", "mappo_gcn", "mappo_gat", "gnn_mappo"]
 LABEL = {"random_walk": "Random Walk", "greedy": "Greedy", "maddpg": "MADDPG", "mappo_mlp": "MAPPO-MLP",
-         "mappo_gcn": "MAPPO-GCN", "mappo_gat": "MAPPO-GAT", "gnn_mappo": "MAPPO-DGAT"}
-COLOR = {"random_walk": "#94a3b8", "greedy": "#64748b", "maddpg": "#f59e0b", "mappo_mlp": "#ef4444",
+         "mappo_gru": "MAPPO-GRU", "mappo_gcn": "MAPPO-GCN", "mappo_gat": "MAPPO-GAT", "gnn_mappo": "MAPPO-DGAT"}
+COLOR = {"random_walk": "#94a3b8", "greedy": "#64748b", "maddpg": "#f59e0b", "mappo_mlp": "#ef4444", "mappo_gru": "#b45309",
          "mappo_gcn": "#7c3aed", "mappo_gat": "#3b82f6", "gnn_mappo": "#10b981"}
 METRICS = [("victim_detection_rate", "VDR"), ("coverage_rate", "Coverage"), ("collision_rate", "Collision"),
            ("ttfd", "TTFD")]
 PAIRS = [("mappo_gcn", "mappo_mlp"), ("mappo_gat", "mappo_mlp"), ("gnn_mappo", "mappo_mlp"),
          ("gnn_mappo", "mappo_gat"), ("mappo_gat", "mappo_gcn"), ("gnn_mappo", "mappo_gcn"),
-         ("mappo_gcn", "greedy"), ("mappo_gat", "greedy"), ("mappo_mlp", "greedy"), ("gnn_mappo", "greedy")]
+         ("mappo_gcn", "greedy"), ("mappo_gat", "greedy"), ("mappo_mlp", "greedy"), ("gnn_mappo", "greedy"),
+         ("mappo_gru", "mappo_mlp"), ("mappo_gcn", "mappo_gru"), ("mappo_gat", "mappo_gru"), ("gnn_mappo", "mappo_gru")]
+PERSEED = ["mappo_mlp", "mappo_gru", "mappo_gcn", "mappo_gat", "gnn_mappo", "greedy"]
 TRAIN_N = {"easy": 4, "medium": 8, "hard": 16}
 STEPS = {"easy": "500k", "medium": "800k", "hard": "1M"}
 
@@ -164,7 +166,7 @@ def replicate_report(out_dir, sc, batch_a, batch_b, tag):
 
     # --- figure 2: per-seed dots with paired GCN-MLP lines
     fig, ax = plt.subplots(figsize=(FIG_W, 4.2), dpi=DPI)
-    for i, m in enumerate(["mappo_mlp", "mappo_gcn", "mappo_gat", "gnn_mappo", "greedy"]):
+    for i, m in enumerate(PERSEED):
         if m not in data:
             continue
         for s in sorted(data[m]):
@@ -172,20 +174,22 @@ def replicate_report(out_dir, sc, batch_a, batch_b, tag):
                        marker="o" if s in batch_a else "s", s=36, edgecolor="black", linewidth=0.4, zorder=3)
     for s in pooled_seeds:
         if "mappo_mlp" in data and "mappo_gcn" in data and s in data["mappo_mlp"] and s in data["mappo_gcn"]:
-            ax.plot([0 + (0.12 if s in batch_b else -0.12), 1 + (0.12 if s in batch_b else -0.12)],
+            ax.plot([PERSEED.index("mappo_mlp") + (0.12 if s in batch_b else -0.12),
+                     PERSEED.index("mappo_gcn") + (0.12 if s in batch_b else -0.12)],
                     [data["mappo_mlp"][s]["victim_detection_rate"], data["mappo_gcn"][s]["victim_detection_rate"]],
                     color="#94a3b8", lw=0.7, zorder=1)
-    ax.set_xticks(range(5)); ax.set_xticklabels(["MAPPO-MLP", "MAPPO-GCN", "MAPPO-GAT", "MAPPO-DGAT", "Greedy"], fontsize=10.5)
+    ax.set_xticks(range(len(PERSEED))); ax.set_xticklabels([LABEL[m] for m in PERSEED], fontsize=9.5)
     ax.set_ylabel("VDR từng seed"); ax.grid(axis="y", alpha=0.3)
     ax.scatter([], [], marker="o", color="grey", label=f"đợt A (seed {batch_a[0]}–{batch_a[-1]})")
     ax.scatter([], [], marker="s", color="grey", label=f"đợt B (seed {batch_b[0]}–{batch_b[-1]})")
     ax.plot([], [], color="#94a3b8", lw=0.7, label="cặp cùng seed MLP→GCN")
-    ax.legend(fontsize=9.5, loc="lower left"); ax.set_title(f"{sc.capitalize()}: giá trị từng seed", fontsize=12)
-    fig.tight_layout(); f2 = os.path.join(adir, f"fig_perseed_{sc}.png"); fig.savefig(f2); plt.close(fig)
+    ax.legend(fontsize=9.5, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3, frameon=False)
+    ax.set_title(f"{sc.capitalize()}: giá trị từng seed", fontsize=12)
+    fig.tight_layout(); f2 = os.path.join(adir, f"fig_perseed_{sc}.png"); fig.savefig(f2, bbox_inches="tight"); plt.close(fig)
 
     # --- figure 3: learning curves batch B vs A
     fig, ax = plt.subplots(figsize=(FIG_W, 4.4), dpi=DPI)
-    for m in ["mappo_mlp", "mappo_gcn", "mappo_gat", "gnn_mappo"]:
+    for m in ["mappo_mlp", "mappo_gru", "mappo_gcn", "mappo_gat", "gnn_mappo"]:
         for seeds, ls in [(batch_a, "--"), (batch_b, "-")]:
             curves = []
             for s in seeds:
@@ -228,7 +232,7 @@ def zero_shot_report(out_dir, tag):
             raw = json.load(open(p, encoding="utf-8")); any_data = True
             ns = sorted({int(n) for m in raw for s in raw[m] for n in raw[m][s]})
             rows = []
-            for m in ["mappo_mlp", "mappo_gcn", "mappo_gat", "gnn_mappo"]:
+            for m in ["mappo_mlp", "mappo_gru", "mappo_gcn", "mappo_gat", "gnn_mappo"]:
                 if m not in raw:
                     continue
                 mu, sd = [], []

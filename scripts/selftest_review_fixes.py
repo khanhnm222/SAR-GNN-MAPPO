@@ -337,6 +337,14 @@ def test_bptt():
                                             ppo_epochs=1, bptt_len=8), seed=0)
     check("MLP still uses the flat update", tr_m.train_iteration()["bptt_len"] == 1)
 
+    # MAPPO-GRU (MLP + GRU, no graph; HDCM 11/12/2026) gets the same BPTT as DGAT
+    enc_g = build_encoder("mlp_gru", in_dim=env0.obs_dim, hidden_dim=32)
+    tr_g = MAPPOTrainer(lambda seed: make_env("easy", seed=seed), enc_g, env0.obs_dim,
+                        config=MAPPOConfig(hidden_dim=32, rollout_len=64, minibatch_size=32,
+                                            ppo_epochs=1, bptt_len=8), seed=0)
+    check("MAPPO-GRU is recurrent and graph-free", tr_g.policy.use_gru and not tr_g.policy.needs_graph)
+    check("MAPPO-GRU uses the BPTT update", tr_g.train_iteration()["bptt_len"] == 8)
+
 
 # ------------------------------------------------------------ reproducibility
 def test_seeding():
