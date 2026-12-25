@@ -3,6 +3,7 @@
   "greedy": true,
   "maddpg": true,
   "mappo_mlp": true,
+  "mappo_gru": true,
   "mappo_gcn": true,
   "mappo_gat": true,
   "gnn_mappo": true
