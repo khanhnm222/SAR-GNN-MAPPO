@@ -74,9 +74,10 @@ export default function ComparisonPage() {
       <div>
         <h1 className="text-xl font-bold text-slate-100">So sánh phương pháp (Bảng 5)</h1>
         <p className="mt-1 max-w-3xl text-sm text-slate-400">
-          Bảy phương pháp thuộc ba nhóm: hai heuristic, MADDPG (MARL không đồ thị) và <strong>họ encoder của
-          framework GNN-MAPPO</strong> — MAPPO-MLP, MAPPO-GCN, MAPPO-GAT, MAPPO-DGAT — dùng chung bộ huấn luyện MAPPO,
-          chỉ khác bộ mã hoá. Mean ± std liên-seed trên cùng tập bản đồ test; kiểm định Welch&apos;s t-test /
+          Tám phương pháp thuộc ba nhóm: hai heuristic, MADDPG (MARL không đồ thị) và <strong>họ encoder của
+          framework GNN-MAPPO</strong> — MAPPO-MLP, MAPPO-GRU, MAPPO-GCN, MAPPO-GAT, MAPPO-DGAT — dùng chung bộ huấn luyện MAPPO,
+          chỉ khác bộ mã hoá. MAPPO-GRU (không đồ thị, có bộ nhớ) được kiểm định riêng với MAPPO-MLP, không nằm trong
+          họ so sánh của phiên bản đề xuất. Mean ± std liên-seed trên cùng tập bản đồ test; kiểm định Welch&apos;s t-test /
           Mann-Whitney U với hiệu chỉnh Bonferroni, lấy phiên bản đề xuất <strong>{METHOD_SHORT[PROPOSED_METHOD]}</strong>{" "}
           làm mốc (được chọn bằng ablation có kiểm soát, xem trang Ablation).
         </p>
@@ -110,6 +111,17 @@ export default function ComparisonPage() {
           <StatsTable comparisons={{ mappo_gat: comparison.gru_ablation[metric]! }} targetLabel={METHOD_SHORT.gnn_mappo} />
         ) : (
           <div className="text-xs text-slate-500">Chưa đủ dữ liệu cho cặp MAPPO-DGAT / MAPPO-GAT.</div>
+        )}
+      </Card>
+
+      <Card
+        title="Bộ nhớ không đồ thị: MAPPO-GRU so với MAPPO-MLP"
+        subtitle={`${METRIC_LABELS_VI[metric]} · cùng encoder MLP, chỉ khác một khối GRUCell(64)`}
+      >
+        {comparison?.memory_ablation?.[metric] ? (
+          <StatsTable comparisons={{ mappo_mlp: comparison.memory_ablation[metric]! }} targetLabel={METHOD_SHORT.mappo_gru} />
+        ) : (
+          <div className="text-xs text-slate-500">Chưa đủ dữ liệu cho cặp MAPPO-GRU / MAPPO-MLP.</div>
         )}
       </Card>
 

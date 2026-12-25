@@ -5,6 +5,7 @@ export type Method =
   | "greedy"
   | "maddpg"
   | "mappo_mlp"
+  | "mappo_gru"
   | "mappo_gcn"
   | "mappo_gat"
   | "gnn_mappo";
@@ -14,6 +15,7 @@ export const METHOD_ORDER: Method[] = [
   "greedy",
   "maddpg",
   "mappo_mlp",
+  "mappo_gru",
   "mappo_gcn",
   "mappo_gat",
   "gnn_mappo",
@@ -24,6 +26,7 @@ export const METHOD_LABELS: Record<Method, string> = {
   greedy: "Greedy",
   maddpg: "MADDPG",
   mappo_mlp: "MAPPO-MLP (không đồ thị)",
+  mappo_gru: "MAPPO-GRU (không đồ thị, có bộ nhớ)",
   mappo_gcn: "MAPPO-GCN (đề xuất)",
   mappo_gat: "MAPPO-GAT (GATv2, không GRU)",
   gnn_mappo: "MAPPO-DGAT (GATv2 + GRU)",
@@ -35,6 +38,7 @@ export const METHOD_SHORT: Record<Method, string> = {
   greedy: "Greedy",
   maddpg: "MADDPG",
   mappo_mlp: "MAPPO-MLP",
+  mappo_gru: "MAPPO-GRU",
   mappo_gcn: "MAPPO-GCN",
   mappo_gat: "MAPPO-GAT",
   gnn_mappo: "MAPPO-DGAT",
@@ -51,6 +55,7 @@ export const METHOD_NOTES: Record<Method, string> = {
   greedy: "Heuristic — về ô có xác suất nạn nhân cao nhất gần nhất",
   maddpg: "MARL không đồ thị, actor tất định (Lowe et al. 2017)",
   mappo_mlp: "Encoder MLP — không đồ thị; đối chứng của họ encoder",
+  mappo_gru: "Encoder MLP + GRU — không đồ thị, có bộ nhớ; tách đóng góp của bộ nhớ khỏi đồ thị (góp ý HĐCM)",
   mappo_gcn: "Encoder GCN — tổng hợp lân cận trọng số cố định; phiên bản đề xuất",
   mappo_gat: "Encoder GATv2 có đặc trưng cạnh — cô lập đóng góp của attention",
   gnn_mappo: "Encoder GATv2 + GRU (DGAT) — biến thể đầy đủ; cô lập đóng góp của bộ nhớ thời gian (RQ2)",
@@ -62,6 +67,7 @@ export const METHOD_GROUP: Record<Method, MethodGroup> = {
   greedy: "heuristic",
   maddpg: "marl",
   mappo_mlp: "encoder",
+  mappo_gru: "encoder",
   mappo_gcn: "encoder",
   mappo_gat: "encoder",
   gnn_mappo: "encoder",
@@ -78,6 +84,7 @@ export const METHOD_COLORS: Record<Method, string> = {
   greedy: "#64748b",
   maddpg: "#f59e0b",
   mappo_mlp: "#ef4444",
+  mappo_gru: "#b45309",
   mappo_gcn: "#8b5cf6",
   mappo_gat: "#3b82f6",
   gnn_mappo: "#10b981",
@@ -156,6 +163,8 @@ export interface Comparison {
   proposed_vs_baselines?: Partial<Record<MetricKey, Record<string, StatTestResult>>>;
   /** RQ2: MAPPO-DGAT (có GRU) so với MAPPO-GAT (không GRU) */
   gru_ablation?: Partial<Record<MetricKey, StatTestResult>>;
+  /** bộ nhớ không đồ thị: MAPPO-GRU so với MAPPO-MLP (ngoài họ so sánh của phiên bản đề xuất) */
+  memory_ablation?: Partial<Record<MetricKey, StatTestResult>>;
 }
 
 export interface AblationReport {
